@@ -18,4 +18,21 @@ async function findUserForLogin(username) {
     return result.rows[0] || null;
 }
 
-module.exports = { findUserForLogin };
+async function findUserById(id) {
+    const result = await pool.query(
+        `SELECT
+            u.id,
+            u.full_name,
+            u.username,
+            u.role,
+            d.id AS driver_id
+         FROM users AS u
+         LEFT JOIN drivers AS d ON d.user_id = u.id
+         WHERE u.id = $1`,
+        [id],
+    );
+
+    return result.rows[0] || null;
+}
+
+module.exports = { findUserById, findUserForLogin };

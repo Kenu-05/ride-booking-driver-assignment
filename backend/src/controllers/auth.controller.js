@@ -21,4 +21,13 @@ async function login(req, res, next) {
     }
 }
 
-module.exports = { login };
+function me(req, res) {
+    return res.status(200).json({
+        success: true,
+        data: {
+            user: req.user,
+        },
+    });
+}
+
+module.exports = { login, me };

@@ -7,6 +7,16 @@ const { findUserForLogin } = require("../repositories/user.repository");
 
 const INVALID_CREDENTIALS = "Invalid username or password";
 
+function toSafeUser(user) {
+    return {
+        id: user.id,
+        fullName: user.full_name,
+        username: user.username,
+        role: user.role,
+        driverId: user.driver_id || null,
+    };
+}
+
 async function login(credentials) {
     const jwtConfig = getJwtConfig();
     const user = await findUserForLogin(credentials.username);
@@ -39,14 +49,8 @@ async function login(credentials) {
 
     return {
         token,
-        user: {
-            id: user.id,
-            fullName: user.full_name,
-            username: user.username,
-            role: user.role,
-            driverId: user.driver_id || null,
-        },
+        user: toSafeUser(user),
     };
 }
 
-module.exports = { login };
+module.exports = { login, toSafeUser };
