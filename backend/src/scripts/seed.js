@@ -1,7 +1,5 @@
 const bcrypt = require("bcrypt");
 
-const pool = require("../config/database");
-
 // Documented demo login password: Demo@12345. Only its bcrypt hash is stored.
 const DEMO_PASSWORD = "Demo@12345";
 const DEMO_DATE = process.env.DEMO_SEED_DATE || "2026-12-15";
@@ -257,6 +255,7 @@ async function seedDemoData(client, demonstrationDate = DEMO_DATE) {
 }
 
 async function runSeed() {
+    const pool = require("../config/database");
     let client;
 
     try {

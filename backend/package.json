@@ -6,6 +6,7 @@
   "start": "node src/server.js",
   "dev": "node --watch src/server.js",
   "test": "node --test",
+  "test:db": "node --test database-tests/ride-dispatch.integration.js database-tests/constraints.integration.js",
   "db:seed": "node src/scripts/seed.js",
   "db:reset": "node src/scripts/reset.js"
 },
