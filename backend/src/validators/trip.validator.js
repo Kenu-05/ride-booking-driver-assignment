@@ -1,6 +1,21 @@
 const { z } = require("zod");
 
+const TRIP_STATUSES = ["REQUESTED", "ASSIGNED", "IN_PROGRESS", "COMPLETED", "CANCELLED"];
+
 const timezoneAwareIsoTimestamp = z.string().datetime({ offset: true });
+
+const serviceDate = z.string().refine((value) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        return false;
+    }
+
+    const [year, month, day] = value.split("-").map(Number);
+    const parsed = new Date(`${value}T00:00:00.000Z`);
+
+    return parsed.getUTCFullYear() === year
+        && parsed.getUTCMonth() + 1 === month
+        && parsed.getUTCDate() === day;
+}, "date must be a real YYYY-MM-DD calendar date");
 
 const createTripSchema = z.object({
     pickup: z.string().trim().min(1).max(500),
@@ -22,4 +37,17 @@ function validateCreateTripPayload(payload) {
     return createTripSchema.safeParse(payload);
 }
 
-module.exports = { validateCreateTripPayload };
+const listTripsQuerySchema = z.object({
+    status: z.enum(TRIP_STATUSES).optional(),
+    date: serviceDate.optional(),
+});
+
+function validateListTripsQuery(query) {
+    return listTripsQuerySchema.safeParse(query);
+}
+
+module.exports = {
+    TRIP_STATUSES,
+    validateCreateTripPayload,
+    validateListTripsQuery,
+};

@@ -6,6 +6,7 @@ const { authorize } = require("../middleware/authorize");
 
 const router = express.Router();
 
+router.get("/", authenticate, tripController.list);
 router.post(
     "/",
     authenticate,
