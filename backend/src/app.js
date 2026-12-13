@@ -3,6 +3,8 @@ const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const pool = require("./config/database");
+const authRoutes = require("./routes/auth.routes");
+const { errorHandler } = require("./middleware/error-handler");
 
 const app = express();
 
@@ -16,6 +18,8 @@ app.use(
 );
 
 app.use(express.json());
+
+app.use("/api/auth", authRoutes);
 
 // Health check endpoint
 app.get("/api/health", (req, res) => {
@@ -42,5 +46,7 @@ app.get("/api/health/db", async (req, res) => {
         });
     }
 });
+
+app.use(errorHandler);
 
 module.exports = app;
