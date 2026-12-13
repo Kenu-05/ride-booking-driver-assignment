@@ -5,10 +5,11 @@
   "scripts": {
   "start": "node src/server.js",
   "dev": "node --watch src/server.js",
-  "test": "node --test --test-concurrency=1 test/authorize.middleware.test.js auth-tests/login-auth.integration.js trip-tests/trip-management.integration.js",
+  "test": "node --test --test-concurrency=1 test/authorize.middleware.test.js auth-tests/login-auth.integration.js trip-tests/trip-management.integration.js driver-tests/driver-availability.integration.js",
   "test:auth": "node --test auth-tests/login-auth.integration.js",
   "test:db": "node --test database-tests/ride-dispatch.integration.js database-tests/constraints.integration.js",
   "test:trips": "node --test --test-concurrency=1 trip-tests/trip-management.integration.js",
+  "test:drivers": "node --test --test-concurrency=1 driver-tests/driver-availability.integration.js",
   "db:seed": "node src/scripts/seed.js",
   "db:reset": "node src/scripts/reset.js"
 },
