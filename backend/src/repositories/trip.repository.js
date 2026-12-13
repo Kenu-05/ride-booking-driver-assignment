@@ -1,5 +1,33 @@
 const pool = require("../config/database");
 
+const TRIP_SELECT = `SELECT
+    t.id,
+    t.reference,
+    t.pickup,
+    t.dropoff,
+    t.passenger_count,
+    t.scheduled_start,
+    t.estimated_end,
+    t.driver_id,
+    du.full_name AS driver_full_name,
+    t.vehicle_id,
+    v.registration_number,
+    v.vehicle_type,
+    t.status,
+    t.version,
+    t.created_by,
+    t.assigned_at,
+    t.started_at,
+    t.completed_at,
+    t.cancelled_at,
+    t.created_at,
+    t.updated_at`;
+
+const TRIP_JOINS = `FROM trips AS t
+    LEFT JOIN drivers AS d ON d.id = t.driver_id
+    LEFT JOIN users AS du ON du.id = d.user_id
+    LEFT JOIN vehicles AS v ON v.id = t.vehicle_id`;
+
 async function insertTrip(client, trip) {
     const result = await client.query(
         `INSERT INTO trips (
@@ -80,32 +108,8 @@ async function insertCreatedActivity(client, { tripId, actorId }) {
 
 async function findTrips({ status = null, date = null, restrictToDriver, driverId = null }) {
     const result = await pool.query(
-        `SELECT
-            t.id,
-            t.reference,
-            t.pickup,
-            t.dropoff,
-            t.passenger_count,
-            t.scheduled_start,
-            t.estimated_end,
-            t.driver_id,
-            du.full_name AS driver_full_name,
-            t.vehicle_id,
-            v.registration_number,
-            v.vehicle_type,
-            t.status,
-            t.version,
-            t.created_by,
-            t.assigned_at,
-            t.started_at,
-            t.completed_at,
-            t.cancelled_at,
-            t.created_at,
-            t.updated_at
-         FROM trips AS t
-         LEFT JOIN drivers AS d ON d.id = t.driver_id
-         LEFT JOIN users AS du ON du.id = d.user_id
-         LEFT JOIN vehicles AS v ON v.id = t.vehicle_id
+        `${TRIP_SELECT}
+         ${TRIP_JOINS}
          WHERE ($1::text IS NULL OR t.status = $1)
            AND (
                $2::date IS NULL
@@ -122,4 +126,16 @@ async function findTrips({ status = null, date = null, restrictToDriver, driverI
     return result.rows;
 }
 
-module.exports = { findTrips, insertCreatedActivity, insertTrip };
+async function findTripById({ id, restrictToDriver, driverId = null }) {
+    const result = await pool.query(
+        `${TRIP_SELECT}
+         ${TRIP_JOINS}
+         WHERE t.id = $1
+           AND ($2::boolean = false OR t.driver_id = $3::integer)`,
+        [id, restrictToDriver, driverId],
+    );
+
+    return result.rows[0] || null;
+}
+
+module.exports = { findTripById, findTrips, insertCreatedActivity, insertTrip };

@@ -42,12 +42,22 @@ const listTripsQuerySchema = z.object({
     date: serviceDate.optional(),
 });
 
+const tripIdSchema = z.string()
+    .regex(/^[1-9]\d*$/)
+    .transform(Number)
+    .refine(Number.isSafeInteger, "trip ID must be a positive integer");
+
 function validateListTripsQuery(query) {
     return listTripsQuerySchema.safeParse(query);
+}
+
+function validateTripId(value) {
+    return tripIdSchema.safeParse(value);
 }
 
 module.exports = {
     TRIP_STATUSES,
     validateCreateTripPayload,
     validateListTripsQuery,
+    validateTripId,
 };
