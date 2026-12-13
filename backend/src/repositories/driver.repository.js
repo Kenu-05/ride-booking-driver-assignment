@@ -11,6 +11,17 @@ async function findTripForExclusion(client, tripId) {
     return result.rows[0] || null;
 }
 
+async function findDriverForAssignment(client, driverId) {
+    const result = await client.query(
+        `SELECT id, vehicle_id
+         FROM drivers
+         WHERE id = $1`,
+        [driverId],
+    );
+
+    return result.rows[0] || null;
+}
+
 async function findDriverAvailability({
     client = pool,
     start,
@@ -72,4 +83,4 @@ async function findDriverAvailability({
     return result.rows;
 }
 
-module.exports = { findDriverAvailability, findTripForExclusion };
+module.exports = { findDriverAvailability, findDriverForAssignment, findTripForExclusion };
