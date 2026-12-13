@@ -10,9 +10,10 @@ Authorization is applied after JWT authentication. The authentication middleware
 | Read own safe profile | Yes | Yes | Implemented: `GET /api/auth/me` |
 | Manage users and driver profiles | Yes | No | Planned; API not implemented |
 | Manage vehicles | Yes | No | Planned; API not implemented |
-| Create ride requests | Yes | No | Planned; trip API not implemented |
-| View all trips | Yes | No | Planned; trip API not implemented |
-| View assigned trips | No | Yes, own assignments only | Planned; trip API not implemented |
+| Create trips | Yes | No | Implemented: `POST /api/trips` |
+| View all trips | Yes | No | Implemented: `GET /api/trips` |
+| View assigned trips | No | Yes, own current assignments only | Implemented: `GET /api/trips` |
+| View a trip by ID | Yes, any existing trip | Yes, own current assignments only | Implemented: `GET /api/trips/:id` |
 | Assign or reassign drivers and vehicles | Yes | No | Planned; assignment API not implemented |
 | Start an assigned trip | No | Yes, own assigned trip only | Planned; trip API not implemented |
 | Complete an assigned trip | No | Yes, own assigned trip only | Planned; trip API not implemented |
@@ -63,4 +64,4 @@ Dispatcher access should be enforced separately by the route’s role policy. Th
 
 ## Current boundary
 
-Only login, current-profile access, and reusable authorization middleware are implemented. Trip, assignment, user-management, vehicle-management, and audit-view APIs remain planned and have no production endpoints yet.
+Login, current-profile access, reusable authorization middleware, trip creation, trip listing/filtering, and individual trip retrieval are implemented. Assignment/reassignment, cancellation, start, completion, user-management, vehicle-management, and audit-view APIs remain planned and have no production endpoints yet.
