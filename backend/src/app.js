@@ -4,6 +4,7 @@ const cors = require("cors");
 const helmet = require("helmet");
 const pool = require("./config/database");
 const authRoutes = require("./routes/auth.routes");
+const tripRoutes = require("./routes/trip.routes");
 const { errorHandler } = require("./middleware/error-handler");
 
 const app = express();
@@ -20,6 +21,7 @@ app.use(
 app.use(express.json());
 
 app.use("/api/auth", authRoutes);
+app.use("/api/trips", tripRoutes);
 
 // Health check endpoint
 app.get("/api/health", (req, res) => {
