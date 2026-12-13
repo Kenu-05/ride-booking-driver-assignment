@@ -15,7 +15,7 @@ Authorization is applied after JWT authentication. Authentication populates trus
 | View assigned trips | No | Yes, own current assignments only | Implemented: `GET /api/trips` |
 | View a trip by ID | Yes, any existing trip | Yes, own current assignments only | Implemented: `GET /api/trips/:id` |
 | Preview driver eligibility | Yes | No | Implemented: `GET /api/drivers?start=&end=&passengers=`; read-only |
-| Assign or reassign drivers and vehicles | Yes | No | Planned; assignment API not implemented |
+| Assign or reassign drivers and vehicles | Yes | No | Implemented: `POST /api/trips/:id/assign` |
 | Start an assigned trip | No | Yes, own assigned trip only | Planned; trip API not implemented |
 | Complete an assigned trip | No | Yes, own assigned trip only | Planned; trip API not implemented |
 | Cancel a trip | Yes | Policy to be defined | Planned; trip API not implemented |
@@ -51,4 +51,4 @@ The eligibility preview is dispatcher-only and does not assign or reserve a driv
 
 ## Current boundary
 
-Login, current-profile access, reusable authorization middleware, trip creation, trip listing/filtering, individual trip retrieval, and dispatcher driver-eligibility preview are implemented. Assignment/reassignment, cancellation, start, completion, user-management, vehicle-management, and audit-view APIs remain planned and have no production endpoints yet.
+Login, current-profile access, reusable authorization middleware, trip creation, trip listing/filtering, individual trip retrieval, dispatcher driver-eligibility preview, and atomic assignment/reassignment are implemented. Cancellation, start, completion, user-management, vehicle-management, and audit-view APIs remain planned and have no production endpoints yet.
