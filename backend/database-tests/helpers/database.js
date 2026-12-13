@@ -131,11 +131,60 @@ async function withTestDatabase(callback, { seed = true, demonstrationDate = TES
     }
 }
 
+async function setupCommittedTestDatabase({ seed = true, demonstrationDate = TEST_DEMO_DATE } = {}) {
+    const { client, pool, target } = await openTestDatabase();
+    let transactionStarted = false;
+
+    try {
+        await client.query("BEGIN");
+        transactionStarted = true;
+        await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [TEST_LOCK_NAME]);
+        await truncateApplicationTables(client);
+
+        if (seed) {
+            await seedDemoData(client, demonstrationDate);
+        }
+
+        await client.query("COMMIT");
+        transactionStarted = false;
+
+        let closed = false;
+        return {
+            client,
+            target,
+            close: async () => {
+                if (closed) {
+                    return;
+                }
+
+                closed = true;
+                try {
+                    await client.query("BEGIN");
+                    await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [TEST_LOCK_NAME]);
+                    await truncateApplicationTables(client);
+                    await client.query("COMMIT");
+                } finally {
+                    client.release();
+                    await pool.end();
+                }
+            },
+        };
+    } catch (error) {
+        if (transactionStarted) {
+            await client.query("ROLLBACK").catch(() => {});
+        }
+        client.release();
+        await pool.end();
+        throw error;
+    }
+}
+
 module.exports = {
     TEST_DATABASE_NAME,
     TEST_DEMO_DATE,
     getTestConnectionTarget,
     openTestDatabase,
+    setupCommittedTestDatabase,
     truncateApplicationTables,
     verifyConnectedTestDatabase,
     withTestDatabase,
