@@ -1,12 +1,7 @@
 const pool = require("../config/database");
 
 const { AppError } = require("../errors/app-error");
-const {
-    findTripById,
-    findTrips,
-    insertCreatedActivity,
-    insertTrip,
-} = require("../repositories/trip.repository");
+const tripRepository = require("../repositories/trip.repository");
 
 // These coordinates are deterministic placeholders, not geocoding results.
 const SIMULATED_COORDINATES = Object.freeze({
@@ -57,7 +52,7 @@ function toSafeTrip(trip) {
 }
 
 async function listTrips(filters, user) {
-    const rows = await findTrips({
+    const rows = await tripRepository.findTrips({
         ...filters,
         restrictToDriver: user.role === "DRIVER",
         driverId: user.driverId,
@@ -67,7 +62,7 @@ async function listTrips(filters, user) {
 }
 
 async function getTrip(id, user) {
-    const trip = await findTripById({
+    const trip = await tripRepository.findTripById({
         id,
         restrictToDriver: user.role === "DRIVER",
         driverId: user.driverId,
@@ -88,13 +83,13 @@ async function createTrip(input, actorId) {
         await client.query("BEGIN");
         transactionStarted = true;
 
-        const trip = await insertTrip(client, {
+        const trip = await tripRepository.insertTrip(client, {
             ...input,
             ...SIMULATED_COORDINATES,
             createdBy: actorId,
         });
 
-        await insertCreatedActivity(client, {
+        await tripRepository.insertCreatedActivity(client, {
             tripId: trip.id,
             actorId,
         });
