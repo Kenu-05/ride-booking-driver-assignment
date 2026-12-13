@@ -16,11 +16,11 @@ Authorization is applied after JWT authentication. Authentication populates trus
 | View a trip by ID | Yes, any existing trip | Yes, own current assignments only | Implemented: `GET /api/trips/:id` |
 | Preview driver eligibility | Yes | No | Implemented: `GET /api/drivers?start=&end=&passengers=`; read-only |
 | Assign or reassign drivers and vehicles | Yes | No | Implemented: `POST /api/trips/:id/assign` |
-| Start an assigned trip | No | Yes, own assigned trip only | Planned; trip API not implemented |
-| Complete an assigned trip | No | Yes, own assigned trip only | Planned; trip API not implemented |
-| Cancel a trip | Yes | Policy to be defined | Planned; trip API not implemented |
+| Start an assigned trip | No | Yes, own assigned trip only | Implemented: `POST /api/trips/:id/transition` with `IN_PROGRESS` |
+| Complete an assigned trip | No | Yes, own assigned trip only | Implemented: `POST /api/trips/:id/transition` with `COMPLETED` |
+| Cancel a trip | Yes | No | Implemented: `POST /api/trips/:id/transition` with `CANCELLED` |
 | View assignment history | Yes | Own relevant history only | Planned; trip API not implemented |
-| View trip activity | Yes | Own relevant trips only | Planned; trip API not implemented |
+| View trip activity | Yes | Own currently assigned trips only | Implemented: `GET /api/trips/:id/activity` |
 
 ## Middleware usage
 
@@ -47,8 +47,8 @@ Role authorization is not ownership authorization. Driver trip access must addit
 4. Reject access when the IDs do not match, regardless of `driver_id`, `user_id`, or `role` values supplied by the client.
 5. Use the current database assignment and status, not stale request data, for the decision.
 
-The eligibility preview is dispatcher-only and does not assign or reserve a driver. Its future transactional assignment consumer must recheck current availability and ownership inside the mutation transaction. The driver/vehicle designated-pair constraint remains a database responsibility.
+The eligibility preview is dispatcher-only and does not assign or reserve a driver. Its transactional assignment consumer rechecks current availability and ownership inside the mutation transaction. The driver/vehicle designated-pair constraint remains a database responsibility.
 
 ## Current boundary
 
-Login, current-profile access, reusable authorization middleware, trip creation, trip listing/filtering, individual trip retrieval, dispatcher driver-eligibility preview, and atomic assignment/reassignment are implemented. Cancellation, start, completion, user-management, vehicle-management, and audit-view APIs remain planned and have no production endpoints yet.
+Login, current-profile access, reusable authorization middleware, trip creation, trip listing/filtering, individual trip retrieval, dispatcher driver-eligibility preview, atomic assignment/reassignment, lifecycle transitions, and activity retrieval are implemented. User-management, vehicle-management, and standalone assignment-history APIs remain planned and have no production endpoints yet.
