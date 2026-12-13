@@ -6,7 +6,8 @@
   "start": "node src/server.js",
   "dev": "node --watch src/server.js",
   "test": "node --test",
-  "db:seed": "node src/scripts/seed.js"
+  "db:seed": "node src/scripts/seed.js",
+  "db:reset": "node src/scripts/reset.js"
 },
   "keywords": [],
   "author": "",

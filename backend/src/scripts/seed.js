@@ -145,11 +145,11 @@ async function findOrCreateDriver(client, driver, userId, vehicleId) {
     return existing.id;
 }
 
-async function findOrCreateTrip(client, trip, dispatcherId) {
+async function findOrCreateTrip(client, trip, dispatcherId, demonstrationDate) {
     const seedDetails = {
         seed: DEMO_SEED_NAME,
         trip_key: trip.key,
-        demonstration_date: DEMO_DATE,
+        demonstration_date: demonstrationDate,
         service_timezone: SERVICE_TIMEZONE,
     };
     const detailsJson = JSON.stringify(seedDetails);
@@ -200,7 +200,7 @@ async function findOrCreateTrip(client, trip, dispatcherId) {
                 trip.pickup,
                 trip.dropoff,
                 2,
-                DEMO_DATE,
+                demonstrationDate,
                 trip.start,
                 SERVICE_TIMEZONE,
                 trip.end,
@@ -228,41 +228,42 @@ async function findOrCreateTrip(client, trip, dispatcherId) {
     );
 }
 
-async function seed() {
-    validateDemoDate(DEMO_DATE);
-
+async function seedDemoData(client, demonstrationDate = DEMO_DATE) {
+    validateDemoDate(demonstrationDate);
     const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
+    const dispatcherIds = {};
+    for (const dispatcher of dispatchers) {
+        dispatcherIds[dispatcher.username] = await findOrCreateUser(
+            client,
+            dispatcher,
+            "DISPATCHER",
+            passwordHash,
+        );
+    }
+
+    const vehicleIds = {};
+    for (const vehicle of vehicles) {
+        vehicleIds[vehicle.registrationNumber] = await findOrCreateVehicle(client, vehicle);
+    }
+
+    for (const driver of drivers) {
+        const userId = await findOrCreateUser(client, driver, "DRIVER", passwordHash);
+        await findOrCreateDriver(client, driver, userId, vehicleIds[driver.vehicle]);
+    }
+
+    for (const trip of trips) {
+        await findOrCreateTrip(client, trip, dispatcherIds.dispatcher1, demonstrationDate);
+    }
+}
+
+async function runSeed() {
     let client;
 
     try {
         client = await pool.connect();
         await client.query("BEGIN");
         await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [DEMO_SEED_NAME]);
-
-        const dispatcherIds = {};
-        for (const dispatcher of dispatchers) {
-            dispatcherIds[dispatcher.username] = await findOrCreateUser(
-                client,
-                dispatcher,
-                "DISPATCHER",
-                passwordHash,
-            );
-        }
-
-        const vehicleIds = {};
-        for (const vehicle of vehicles) {
-            vehicleIds[vehicle.registrationNumber] = await findOrCreateVehicle(client, vehicle);
-        }
-
-        for (const driver of drivers) {
-            const userId = await findOrCreateUser(client, driver, "DRIVER", passwordHash);
-            await findOrCreateDriver(client, driver, userId, vehicleIds[driver.vehicle]);
-        }
-
-        for (const trip of trips) {
-            await findOrCreateTrip(client, trip, dispatcherIds.dispatcher1);
-        }
-
+        await seedDemoData(client);
         await client.query("COMMIT");
         console.log(`Demo seed completed for ${DEMO_DATE} (${SERVICE_TIMEZONE})`);
     } catch (error) {
@@ -280,7 +281,17 @@ async function seed() {
     }
 }
 
-seed().catch((error) => {
-    console.error("Demo seed failed", error);
-    process.exitCode = 1;
-});
+module.exports = {
+    DEMO_DATE,
+    DEMO_SEED_NAME,
+    SERVICE_TIMEZONE,
+    seedDemoData,
+    validateDemoDate,
+};
+
+if (require.main === module) {
+    runSeed().catch((error) => {
+        console.error("Demo seed failed", error);
+        process.exitCode = 1;
+    });
+}
