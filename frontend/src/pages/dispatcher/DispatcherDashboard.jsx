@@ -1,0 +1,3 @@
+import { RadioTower } from 'lucide-react'
+import { useAuth } from '../../hooks/useAuth'
+export default function DispatcherDashboard() { const { user } = useAuth(); return <section className="content-area"><h1>Good to see you, {user.fullName.split(' ')[1] || user.fullName}.</h1><p className="content-lead">Your dispatch workspace is ready for the next wave of trip coordination and driver assignments.</p><div className="placeholder-card"><div className="placeholder-icon"><RadioTower size={22} /></div><h2>Dispatch board coming next</h2><p>Trip creation, eligibility previews, assignments, and lifecycle controls will connect here in the next module.</p></div></section> }
