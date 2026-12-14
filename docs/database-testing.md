@@ -48,6 +48,6 @@ All tests below passed. PostgreSQL error-code assertions were exercised against 
 
 These tests validate PostgreSQL schema behavior, transaction recovery, deterministic seed behavior, and database-target safety. They do not validate HTTP routes, authentication, JWT behavior, authorization middleware, service-layer workflows, or repository mapping.
 
-Future API integration tests should exercise those HTTP contracts using Supertest. Future concurrency tests should independently verify competing assignment requests and stale-version races; the exclusion constraints are database-protected, but these tests do not simulate concurrent application requests.
+HTTP contract, competing assignment, and stale-version coverage is provided by the assignment and workflow integration suites. The database suite remains focused on direct constraint, seed, and rollback behavior.
 
 The repository’s normal `npm test` command currently reports zero discovered tests because the database suite is intentionally isolated behind `npm run test:db`. That result is not treated as database test coverage.

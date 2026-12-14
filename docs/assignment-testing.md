@@ -41,4 +41,4 @@ The update, assignment history, and trip activity inserts commit together. Any f
 
 ## Limitations
 
-Assignment and reassignment are implemented, but cancellation, start, completion, activity retrieval, pagination, and frontend workflows remain outside this feature. The service does not reserve a driver during the read-only eligibility preview; only the assignment transaction establishes the reservation.
+Assignment and reassignment are implemented here. Cancellation, start, completion, and activity retrieval are covered by `trip-workflow.integration.js`; pagination and frontend workflows remain outside this feature. The service does not reserve a driver during the read-only eligibility preview; only the assignment transaction establishes the reservation.

@@ -34,4 +34,4 @@ Executed from `backend` on 2026-12-14:
 
 ## Isolation and limitations
 
-Eligibility is evaluated from current driver/vehicle flags and active trip records. The service accepts an optional PostgreSQL client so a future transactional assignment service can recheck the same rules inside its transaction. The current endpoint does not reserve a slot or assign a driver, and concurrent assignment race handling remains the responsibility of the future mutation transaction. No frontend, assignment mutation, reassignment mutation, cancellation, or lifecycle API is tested here.
+Eligibility is evaluated from current driver/vehicle flags and active trip records. The service accepts an optional PostgreSQL client so the assignment transaction can recheck the same rules while holding resource locks. The current endpoint does not reserve a slot or assign a driver; assignment/reassignment and lifecycle behavior are covered by their dedicated suites. Frontend behavior remains out of scope here.
