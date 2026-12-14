@@ -49,7 +49,10 @@ async function verifyConnectedDatabase(client, target) {
             inet_server_addr()::text AS server_address`,
     );
     const connected = result.rows[0];
-    const connectedHost = (connected.server_address || "").replace(/^\[|\]$/g, "").toLowerCase();
+    const connectedHost = (connected.server_address || "")
+        .split("/")[0]
+        .replace(/^\[|\]$/g, "")
+        .toLowerCase();
 
     if (connected.database_name !== target.databaseName) {
         throw new Error("Connected database does not match the approved DATABASE_URL target");

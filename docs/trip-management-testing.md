@@ -6,7 +6,7 @@ The trip-management suite uses `node:test`, `node:assert/strict`, Supertest, and
 
 Each test starts from a committed deterministic seed, adds committed assigned-trip fixtures for driver ownership scenarios, and cleans the six application tables in a final transaction. API requests therefore see fixture data through normal application pool connections. Tests run serially with `--test-concurrency=1` to avoid shared test-database interference. No demonstration database is modified.
 
-The fixture includes the three demonstration `REQUESTED` trips plus three assigned trips: one for driver1, one for driver2, and one crossing the Asia/Colombo service-date boundary. The assigned records are inserted directly with valid driver/vehicle pairs because assignment APIs are not implemented yet.
+The fixture includes the three demonstration `REQUESTED` trips plus three assigned trips: one for driver1, one for driver2, and one crossing the Asia/Colombo service-date boundary. The assigned records are inserted directly with valid driver/vehicle pairs because this suite focuses on trip-management reads and creation; assignment APIs are covered by `assignment.integration.js`.
 
 ## Test results
 
@@ -40,4 +40,4 @@ All rows below were executed by `npm.cmd run test:trips` and passed.
 
 ## Boundaries and future coverage
 
-These are database-backed API integration tests, not unit tests. They verify the Express application, authentication/authorization middleware, repositories, service transactions, and PostgreSQL state together. They do not yet cover assignment/reassignment APIs, cancellation or status-transition APIs, concurrent requests, API-level transaction contention, or future pagination. Direct fixture insertion is intentionally limited to test setup and does not add a production assignment endpoint.
+These are database-backed API integration tests, not unit tests. They verify the Express application, authentication/authorization middleware, repositories, service transactions, and PostgreSQL state together. Assignment/reassignment and lifecycle concurrency are covered by the assignment and workflow suites; pagination remains future work. Direct fixture insertion is intentionally limited to test setup.
