@@ -1,0 +1,3 @@
+import { Route } from 'lucide-react'
+import { useAuth } from '../../hooks/useAuth'
+export default function DriverDashboard() { const { user } = useAuth(); return <section className="content-area"><h1>Welcome, {user.fullName.split(' ')[1] || user.fullName}.</h1><p className="content-lead">Your driver workspace will keep assigned trips and schedules close at hand.</p><div className="placeholder-card"><div className="placeholder-icon"><Route size={22} /></div><h2>My trips coming next</h2><p>Assigned-trip retrieval, activity timelines, and lifecycle actions will connect here in the next module.</p></div></section> }
