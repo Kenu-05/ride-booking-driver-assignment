@@ -1,0 +1,7 @@
+import { AlertTriangle } from 'lucide-react'
+import ModalShell from './ModalShell'
+import Spinner from '../Spinner'
+import { transitionTrip } from '../../api/trips.api'
+import { getConflictMessage, getApiErrorMessage } from '../../utils/errors'
+import { useState } from 'react'
+export default function CancelTripDialog({ trip, onClose, onCancelled }) { const [submitting, setSubmitting] = useState(false); const [error, setError] = useState(''); async function confirm() { setSubmitting(true); setError(''); try { await onCancelled(await transitionTrip(trip.id, { status: 'CANCELLED', version: trip.version })) } catch (requestError) { setError(requestError.response?.status === 409 ? getConflictMessage(requestError) : getApiErrorMessage(requestError, 'Trip could not be cancelled.')) } finally { setSubmitting(false) } } return <ModalShell title="Cancel trip" onClose={onClose}><div className="confirm-copy"><div className="warning-icon"><AlertTriangle size={21} /></div><p>Cancel <strong>{trip.reference}</strong>?</p><span>{trip.status === 'ASSIGNED' ? 'This releases the driver and vehicle scheduling reservation.' : 'This will move the requested trip to CANCELLED.'}</span></div>{error && <div className="form-error" role="alert">{error}</div>}<div className="modal-actions"><button className="secondary-button" type="button" onClick={onClose}>Keep trip</button><button className="danger-button" type="button" disabled={submitting} onClick={confirm}>{submitting ? <Spinner /> : 'Confirm cancellation'}</button></div></ModalShell> }

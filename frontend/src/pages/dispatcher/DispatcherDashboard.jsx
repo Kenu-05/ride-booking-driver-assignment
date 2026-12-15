@@ -1,3 +1,25 @@
-import { RadioTower } from 'lucide-react'
-import { useAuth } from '../../hooks/useAuth'
-export default function DispatcherDashboard() { const { user } = useAuth(); return <section className="content-area"><h1>Good to see you, {user.fullName.split(' ')[1] || user.fullName}.</h1><p className="content-lead">Your dispatch workspace is ready for the next wave of trip coordination and driver assignments.</p><div className="placeholder-card"><div className="placeholder-icon"><RadioTower size={22} /></div><h2>Dispatch board coming next</h2><p>Trip creation, eligibility previews, assignments, and lifecycle controls will connect here in the next module.</p></div></section> }
+import { Plus, RefreshCw } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { listTrips } from '../../api/trips.api'
+import { getApiErrorMessage } from '../../utils/errors'
+import CreateTripModal from '../../components/dispatcher/CreateTripModal'
+import AssignmentModal from '../../components/dispatcher/AssignmentModal'
+import CancelTripDialog from '../../components/dispatcher/CancelTripDialog'
+import TripDetailsDrawer from '../../components/dispatcher/TripDetailsDrawer'
+import TripFilters from '../../components/dispatcher/TripFilters'
+import TripSummaryCards from '../../components/dispatcher/TripSummaryCards'
+import TripTable from '../../components/dispatcher/TripTable'
+
+const initialFilters = { status: '', date: '', search: '' }
+export default function DispatcherDashboard() {
+  const [trips, setTrips] = useState([]); const [filters, setFilters] = useState(initialFilters); const [loading, setLoading] = useState(true); const [error, setError] = useState(''); const [success, setSuccess] = useState(''); const [refreshToken, setRefreshToken] = useState(0); const [modal, setModal] = useState(null)
+  useEffect(() => { const controller = new AbortController(); let active = true; async function load() { setLoading(true); setError(''); try { const params = {}; if (filters.status) params.status = filters.status; if (filters.date) params.date = filters.date; const result = await listTrips(params, controller.signal); if (active) setTrips(result) } catch (requestError) { if (active && requestError.code !== 'ERR_CANCELED') setError(getApiErrorMessage(requestError, 'Trips could not be loaded.')) } finally { if (active) setLoading(false) } } load(); return () => { active = false; controller.abort() } }, [filters.status, filters.date, refreshToken])
+  const visibleTrips = useMemo(() => { const search = filters.search.trim().toLowerCase(); if (!search) return trips; return trips.filter((trip) => [trip.reference, trip.pickup, trip.dropoff].some((value) => value.toLowerCase().includes(search))) }, [filters.search, trips])
+  function showSuccess(message) { setSuccess(message); window.setTimeout(() => setSuccess(''), 4500) }
+  function refresh() { setRefreshToken((value) => value + 1) }
+  function updateFilters(change) { setFilters((current) => ({ ...current, ...change })) }
+  async function handleCreated() { setModal(null); setFilters(initialFilters); showSuccess('Trip created successfully.'); refresh() }
+  async function handleAssigned() { setModal(null); showSuccess('Assignment saved successfully.'); refresh() }
+  async function handleCancelled() { setModal(null); showSuccess('Trip cancelled and scheduling reservation released.'); refresh() }
+  return <section className="content-area dispatcher-page"><div className="page-heading-row"><div><span className="eyebrow compact-eyebrow">Operations / Dispatch</span><h1>Dispatch board</h1><p className="content-lead">Monitor every trip, keep schedules clear, and assign the right driver when a ride is ready.</p></div><button className="button-primary create-button" type="button" onClick={() => setModal({ type: 'create' })}><Plus size={17} />Create trip</button></div>{success && <div className="success-banner" role="status">{success}</div>}<TripSummaryCards trips={trips} /><TripFilters filters={filters} onChange={updateFilters} onClear={() => setFilters(initialFilters)} onRefresh={refresh} isLoading={loading} /><div className="board-meta"><span>{filters.status || filters.date || filters.search ? `Showing ${visibleTrips.length} filtered trip${visibleTrips.length === 1 ? '' : 's'}` : `${trips.length} trip${trips.length === 1 ? '' : 's'} in your accessible list`}</span>{loading && <span className="loading-inline"><RefreshCw size={14} className="spin-icon" />Refreshing</span>}</div>{error ? <div className="error-panel" role="alert"><strong>Unable to load trips</strong><span>{error}</span><button className="secondary-button" type="button" onClick={refresh}>Try again</button></div> : loading && !trips.length ? <div className="empty-state loading-board"><span className="spinner" /><h3>Loading dispatch board</h3><p>Retrieving the latest accessible trips.</p></div> : <TripTable trips={visibleTrips} onView={(trip) => setModal({ type: 'details', trip })} onAssign={(trip) => setModal({ type: 'assignment', trip })} onCancel={(trip) => setModal({ type: 'cancel', trip })} />}{modal?.type === 'create' && <CreateTripModal onClose={() => setModal(null)} onCreated={handleCreated} />}{modal?.type === 'details' && <TripDetailsDrawer trip={modal.trip} refreshToken={refreshToken} onClose={() => setModal(null)} onAssign={(trip) => setModal({ type: 'assignment', trip })} onCancel={(trip) => setModal({ type: 'cancel', trip })} />}{modal?.type === 'assignment' && <AssignmentModal trip={modal.trip} onClose={() => setModal(null)} onAssigned={handleAssigned} />}{modal?.type === 'cancel' && <CancelTripDialog trip={modal.trip} onClose={() => setModal(null)} onCancelled={handleCancelled} />}</section>
+}
