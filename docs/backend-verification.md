@@ -4,7 +4,7 @@
 
 Final verification was performed on branch `test/backend-integration` using the isolated local PostgreSQL database `ride_dispatch_test`. The demonstration database was not targeted. The backend is ready as an integration reference for frontend work; frontend/UI authorization remains pending.
 
-Completed backend modules: Express app and health checks; JWT/bcrypt authentication; role and driver ownership authorization; Zod request validation; trip creation/list/retrieval and Asia/Colombo date filtering; driver eligibility preview; atomic assignment/reassignment; lifecycle transitions; cancellation release; activity timeline; PostgreSQL schema and exclusion constraints; idempotent seed and guarded reset scripts; integration documentation.
+Completed backend modules: Express app and health checks; JWT/bcrypt authentication; role and driver ownership authorization; Zod request validation; trip creation/list/retrieval and Asia/Colombo date filtering; driver eligibility preview; atomic assignment/reassignment; lifecycle transitions; cancellation release; activity timeline; PostgreSQL schema and exclusion constraints; idempotent seed and guarded reset scripts; integration documentation. The dispatcher frontend module now provides a documented integration surface, but real-browser verification remains pending.
 
 ## Test execution
 
@@ -51,7 +51,7 @@ The ER diagram, permission matrix, and state-transition diagram match the implem
 
 ## Known limitations and remaining work
 
-- Frontend implementation, browser flows, and UI-level role/ownership checks are pending.
+- Frontend dispatcher implementation and automated contract checks are present in `frontend/src/__tests__/dispatcher.test.jsx`; real-browser flows, responsive checks, and UI-level ownership checks against a running backend remain pending.
 - There is no standalone assignment-history endpoint; history is persisted and reflected through activity/trip workflows.
 - Coordinates are simulated, and there is no geocoding or external routing integration.
 - Pagination, rate limiting, and production observability/deployment checks are outside this module.
