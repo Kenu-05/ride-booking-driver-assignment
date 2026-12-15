@@ -12,15 +12,15 @@ Authorization is applied after JWT authentication. Authentication populates trus
 | Manage vehicles | Yes | No | Planned; API not implemented |
 | Create trips | Yes | No | Implemented: `POST /api/trips` |
 | View all trips | Yes | No | Implemented: `GET /api/trips` |
-| View assigned trips | No | Yes, own current assignments only | Implemented: `GET /api/trips` |
-| View a trip by ID | Yes, any existing trip | Yes, own current assignments only | Implemented: `GET /api/trips/:id` |
+| View assigned trips | No | Yes, own current assignments and historically assigned cancelled trips only | Implemented: `GET /api/trips` |
+| View a trip by ID | Yes, any existing trip | Yes, own current assignments plus historically assigned cancelled trips | Implemented: `GET /api/trips/:id` |
 | Preview driver eligibility | Yes | No | Implemented: `GET /api/drivers?start=&end=&passengers=`; read-only |
 | Assign or reassign drivers and vehicles | Yes | No | Implemented: `POST /api/trips/:id/assign` |
 | Start an assigned trip | No | Yes, own assigned trip only | Implemented: `POST /api/trips/:id/transition` with `IN_PROGRESS` |
 | Complete an assigned trip | No | Yes, own assigned trip only | Implemented: `POST /api/trips/:id/transition` with `COMPLETED` |
 | Cancel a trip | Yes | No | Implemented: `POST /api/trips/:id/transition` with `CANCELLED` |
 | View assignment history | Yes | Own relevant history only | Planned; trip API not implemented |
-| View trip activity | Yes | Own currently assigned trips only | Implemented: `GET /api/trips/:id/activity` |
+| View trip activity | Yes | Own current assignments and historically assigned cancelled trips only | Implemented: `GET /api/trips/:id/activity` |
 
 ## Middleware usage
 

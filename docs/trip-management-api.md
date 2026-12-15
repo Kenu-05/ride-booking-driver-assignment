@@ -12,7 +12,7 @@ Authorization: Bearer YOUR_JWT_TOKEN
 
 - `POST /api/trips` requires an authenticated user with role `DISPATCHER`.
 - `GET /api/trips` requires authentication. Dispatchers can list all trips; drivers can list only trips whose current `driver_id` matches their authenticated driver profile.
-- `GET /api/trips/:id` requires authentication. Dispatchers can retrieve any existing trip; drivers can retrieve only their currently assigned trips.
+- `GET /api/trips/:id` requires authentication. Dispatchers can retrieve any existing trip; drivers can retrieve only their current assignments or cancelled trips retaining their historical assignment.
 - Roles and identity are taken from the verified JWT plus the current database user record. Request-body and query-string role, actor, user, driver, and vehicle values are not trusted.
 
 Missing, malformed, invalid, expired, or userless tokens return the same generic `401` response. A valid token with an insufficient role returns `403` where role authorization applies. A driver requesting an unassigned or another driver’s trip receives the same generic `404` as an unknown trip.
@@ -131,7 +131,7 @@ Lists permitted trips in ascending `scheduledStart`, then ascending trip ID orde
 "vehicle": { "id": 2, "registrationNumber": "DEMO-002", "vehicleType": "Van" }
 ```
 
-Drivers never receive unassigned trips or trips assigned to another driver. This restriction is applied in the parameterized SQL predicate, not after fetching an unrestricted result set.
+Drivers never receive unassigned trips or trips assigned to another driver. A cancelled trip that had an assignment retains its historical `driver_id` and remains visible read-only to that driver; a cancelled trip that was never assigned remains hidden. This restriction is applied in the parameterized SQL predicate, not after fetching an unrestricted result set.
 
 ### Query filters
 

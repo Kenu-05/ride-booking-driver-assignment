@@ -20,7 +20,7 @@ Executed from `backend` on 2026-12-14:
 | ID | Preconditions | Action | Expected result | Actual result | Status |
 | --- | --- | --- | --- | --- | --- |
 | WORKFLOW-01 | Seeded requested trip and dispatcher | Cancel requested trip | `200`, `CANCELLED`, version increment, cancellation timestamp, no release history | Observed; no assignment history created | PASS |
-| WORKFLOW-02 | Assigned trip with driver1/vehicle1 | Dispatcher cancels it | Assignment is cleared, release history and cancellation activity are recorded, scheduling slot is released, availability flags remain unchanged | All persisted state and availability assertions passed | PASS |
+| WORKFLOW-02 | Assigned trip with driver1/vehicle1 | Dispatcher cancels it | Historical IDs remain, release history and cancellation activity are recorded, scheduling slot is released, driver1 can read the cancelled history, other drivers cannot, availability flags remain unchanged | All persisted state, ownership, visibility, activity, and availability assertions passed | PASS |
 | WORKFLOW-03 | Assigned trip | Assigned driver starts, then completes | `IN_PROGRESS`/`COMPLETED`, timestamps, versions, and actor-specific events | All lifecycle fields and `STARTED`/`COMPLETED` events matched | PASS |
 | WORKFLOW-04 | Assigned trip owned by driver1 | Dispatcher starts/completes, driver cancels, and driver2 starts/completes | Forbidden roles return `403`; other driver receives non-disclosing `404`; owner succeeds | Responses matched | PASS |
 | WORKFLOW-05 | Requested, assigned, in-progress, completed, and cancelled fixtures | Attempt invalid or terminal transitions | Invalid transitions return `409` | All invalid-state cases returned `409` | PASS |
@@ -37,4 +37,4 @@ Each transition uses one dedicated client and transaction, locks the trip with `
 
 ## Limitations
 
-There are no cancellation/start/completion API concurrency controls beyond row locking and version checks, no activity pagination, and no activity mutation endpoint. Completed trips retain their driver/vehicle association for historical detail; cancelled assigned trips clear current assignment while preserving it in audit history. Frontend behavior remains out of scope.
+There are no cancellation/start/completion API concurrency controls beyond row locking and version checks, no activity pagination, and no activity mutation endpoint. Completed trips retain their driver/vehicle association for historical detail; cancelled assigned trips retain their historical assignment IDs while remaining excluded from active scheduling constraints. Frontend behavior remains out of scope.
