@@ -33,7 +33,7 @@ All eleven mandatory workflow criteria pass. The evidence is consolidated in [re
 - Dispatcher-only routes and driver-owned trip access are enforced server-side. Drivers receive non-disclosing `404` for unassigned/other-driver trips.
 - Repositories use parameterized SQL. Zod validates IDs, positive integers, statuses, date syntax, offset-aware timestamps, and chronological intervals.
 - Trip creation, assignment/reassignment, and transitions use transactions. Trip/resource locks, version checks, deterministic resource lock order, and PostgreSQL exclusion constraints protect concurrent mutations.
-- Terminal states cannot be reassigned or transitioned. Assigned cancellation clears current reservation while preserving release history and activity.
+- Terminal states cannot be reassigned or transitioned. Assigned cancellation preserves historical driver/vehicle IDs, releases the reservation through status-based active-trip constraints, and preserves release history and activity.
 - Errors expose safe operational messages; unexpected errors return generic `500`.
 - Simulated coordinates are explicit server-owned placeholders. UTC instants are used for storage/JSON; service-date filtering uses Asia/Colombo local-day bounds; query offsets require URL encoding; scheduling is half-open.
 

@@ -34,7 +34,7 @@ All rows below were executed by `npm.cmd run test:trips` and passed.
 | TRIP-08 | Three seeded and three assigned trips | Dispatcher lists trips | All permitted trips returned in deterministic scheduled-time order | Six trips returned in order | PASS |
 | TRIP-09 | Assigned fixtures on two dates | Filter by status, date, and both | Correct status/date intersections | `ASSIGNED=3`, `2026-12-16=5`, combined `=2` | PASS |
 | TRIP-10 | Fixture crosses midnight in Asia/Colombo | Query adjacent service dates | Half-open local-day boundaries include it only on its start service date | Included on Dec 16, excluded on Dec 17 | PASS |
-| TRIP-11 | Driver1 has one assigned fixture | Driver lists trips | Only currently assigned driver1 trip is returned | Exactly driver1’s trip returned | PASS |
+| TRIP-11 | Driver1 has one assigned fixture and no historical cancellation | Driver lists trips | Only currently assigned driver1 trip is returned | Exactly driver1’s trip returned | PASS; cancelled-history visibility is covered by WORKFLOW-02 |
 | TRIP-12 | Driver1, driver2, and requested fixtures | Driver retrieves own, other-driver, and unassigned trips | Own trip `200`; inaccessible trips generic `404` | All responses matched | PASS |
 | TRIP-13 | Authenticated dispatcher | Request nonexistent/invalid IDs and invalid filters | Generic `404` for nonexistent; `400` for malformed IDs/status/date | All responses matched | PASS |
 

@@ -106,7 +106,7 @@ Success `200`: `{ "success": true, "data": { "trips": [<trip>] } }`. Results sor
 
 ### `GET /trips/:id`
 
-Authentication: dispatcher sees any existing trip; driver sees only a trip currently assigned to that driver. Path `id` is a positive integer.
+Authentication: dispatcher sees any existing trip; driver sees a trip whose current assignment belongs to that driver, including a previously assigned `CANCELLED` trip. Never-assigned cancelled trips and trips assigned to another driver remain hidden. Path `id` is a positive integer.
 
 Success `200`: `{ "success": true, "data": { "trip": <trip> } }`. `400` malformed ID; `401` unauthenticated; `404` unknown, unassigned, or another driver’s trip (non-disclosing ownership behavior).
 
@@ -124,13 +124,13 @@ Success `200`: `{ "success": true, "data": { "trip": <trip with status ASSIGNED>
 
 Authentication: dispatcher for `CANCELLED`; the assigned driver only for `IN_PROGRESS` and `COMPLETED`. Body: `{ "status": "IN_PROGRESS", "version": 2 }`.
 
-Success `200`: `{ "success": true, "data": { "trip": <trip> } }`. Allowed transitions are `REQUESTED→CANCELLED`, `ASSIGNED→IN_PROGRESS`, `ASSIGNED→CANCELLED`, and `IN_PROGRESS→COMPLETED`. Cancellation of an assigned trip clears current driver/vehicle, releases its scheduling reservation, and preserves old resources in assignment history/details. Every successful transition increments version and writes activity.
+Success `200`: `{ "success": true, "data": { "trip": <trip> } }`. Allowed transitions are `REQUESTED→CANCELLED`, `ASSIGNED→IN_PROGRESS`, `ASSIGNED→CANCELLED`, and `IN_PROGRESS→COMPLETED`. Cancellation of an assigned trip preserves historical `driverId` and `vehicleId`, releases its scheduling reservation because only `ASSIGNED` and `IN_PROGRESS` trips reserve resources, records a `RELEASED` assignment-history row, and writes the old resources into cancellation activity details. The cancelled trip remains readable only by that historical assigned driver and the dispatcher. Every successful transition increments version and writes activity.
 
 `400` invalid ID/body; `401` missing/invalid JWT; `403` wrong role; `404` driver does not own the trip; `409` stale version or invalid/terminal transition. `COMPLETED→IN_PROGRESS` is rejected.
 
 ### `GET /trips/:id/activity`
 
-Authentication: dispatcher for any existing trip; driver only for a currently assigned own trip.
+Authentication: dispatcher for any existing trip; driver only for a currently assigned own trip or a cancelled trip whose preserved historical assignment belongs to that driver.
 
 Success `200`:
 

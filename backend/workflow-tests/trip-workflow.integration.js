@@ -167,8 +167,8 @@ test("WORKFLOW-02 dispatcher cancels an assigned trip and releases its slot", as
 
     assert.equal(response.status, 200);
     const state = await getTripState(testDatabase.client, tripId);
-    assert.equal(state.driver_id, null);
-    assert.equal(state.vehicle_id, null);
+    assert.equal(state.driver_id, ids.driver_one_id);
+    assert.equal(state.vehicle_id, ids.vehicle_one_id);
     assert.equal(state.status, "CANCELLED");
     assert.equal(state.version, 2);
     assert.equal(state.cancelled_at instanceof Date, true);
@@ -202,6 +202,39 @@ test("WORKFLOW-02 dispatcher cancels an assigned trip and releases its slot", as
     );
     assert.equal(flags.rows[0].driver_available, true);
     assert.equal(flags.rows[0].vehicle_available, true);
+
+    const driverTrips = await request(app)
+        .get("/api/trips")
+        .set("Authorization", `Bearer ${driverOneToken}`);
+    assert.equal(driverTrips.status, 200);
+    assert.equal(driverTrips.body.data.trips.some((trip) => trip.id === tripId && trip.status === "CANCELLED"), true);
+
+    const driverDetails = await request(app)
+        .get(`/api/trips/${tripId}`)
+        .set("Authorization", `Bearer ${driverOneToken}`);
+    assert.equal(driverDetails.status, 200);
+    assert.equal(driverDetails.body.data.trip.driverId, ids.driver_one_id);
+    assert.equal(driverDetails.body.data.trip.vehicleId, ids.vehicle_one_id);
+
+    const driverActivity = await activity(tripId, driverOneToken);
+    assert.equal(driverActivity.status, 200);
+    assert.equal(driverActivity.body.data.activities.at(-1).eventType, "CANCELLED");
+    assert.equal(driverActivity.body.data.activities.at(-1).details.oldDriverId, ids.driver_one_id);
+    assert.equal((await activity(tripId, driverTwoToken)).status, 404);
+});
+
+test("WORKFLOW-02b cancelled unassigned trips remain hidden from every driver", async () => {
+    const tripId = await insertTrip(testDatabase.client, { status: "CANCELLED" });
+    const driverOneTrips = await request(app)
+        .get("/api/trips")
+        .set("Authorization", `Bearer ${driverOneToken}`);
+    const driverTwoTrips = await request(app)
+        .get("/api/trips")
+        .set("Authorization", `Bearer ${driverTwoToken}`);
+
+    assert.equal(driverOneTrips.body.data.trips.some((trip) => trip.id === tripId), false);
+    assert.equal(driverTwoTrips.body.data.trips.some((trip) => trip.id === tripId), false);
+    assert.equal((await request(app).get(`/api/trips/${tripId}`).set("Authorization", `Bearer ${driverOneToken}`)).status, 404);
 });
 
 test("WORKFLOW-03 assigned driver starts and completes a trip", async () => {
@@ -379,8 +412,8 @@ test("WORKFLOW-10 concurrent cancellation and start cannot both succeed", async 
     assert.equal(["CANCELLED", "IN_PROGRESS"].includes(state.status), true);
     assert.equal(state.version, 2);
     if (state.status === "CANCELLED") {
-        assert.equal(state.driver_id, null);
-        assert.equal(state.vehicle_id, null);
+        assert.equal(state.driver_id, ids.driver_one_id);
+        assert.equal(state.vehicle_id, ids.vehicle_one_id);
     } else {
         assert.equal(state.driver_id, ids.driver_one_id);
     }
