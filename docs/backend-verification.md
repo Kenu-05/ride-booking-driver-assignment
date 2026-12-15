@@ -2,23 +2,23 @@
 
 ## Scope and result
 
-Final verification was performed on branch `test/backend-integration` using the isolated local PostgreSQL database `ride_dispatch_test`. The demonstration database was not targeted. The backend is ready as an integration reference for frontend work; frontend/UI authorization remains pending.
+Final verification was performed on branch `chore/final-submission` using the isolated local PostgreSQL database `ride_dispatch_test`. The demonstration database was not targeted. The backend and frontend integration surfaces are implemented; real-browser verification remains pending.
 
-Completed backend modules: Express app and health checks; JWT/bcrypt authentication; role and driver ownership authorization; Zod request validation; trip creation/list/retrieval and Asia/Colombo date filtering; driver eligibility preview; atomic assignment/reassignment; lifecycle transitions; cancellation release; activity timeline; PostgreSQL schema and exclusion constraints; idempotent seed and guarded reset scripts; integration documentation. The dispatcher frontend module now provides a documented integration surface, but real-browser verification remains pending.
+Completed backend modules: Express app and health checks; JWT/bcrypt authentication; role and driver ownership authorization; Zod request validation; trip creation/list/retrieval and Asia/Colombo date filtering; driver eligibility preview; atomic assignment/reassignment; lifecycle transitions; cancellation release; activity timeline; PostgreSQL schema and exclusion constraints; idempotent seed and guarded reset scripts; integration documentation. The dispatcher and driver frontend modules provide documented integration surfaces, but real-browser verification remains pending.
 
 ## Test execution
 
 | Command | Result |
 |---|---|
-| `cd backend; npm.cmd test` | **64 passed, 0 failed, 0 skipped**, 29.875 s (final run after reset fix) |
+| `cd backend; npm.cmd test` | **65 passed, 0 failed, 0 skipped** |
 | `npm.cmd run test:db` | **13 passed, 0 failed, 0 skipped**, 3.284 s |
 | `npm.cmd run test:auth` | **11 passed, 0 failed, 0 skipped**, 1.656 s |
 | `npm.cmd run test:trips` | **13 passed, 0 failed, 0 skipped**, 7.610 s |
 | `npm.cmd run test:drivers` | **11 passed, 0 failed, 0 skipped**, 5.953 s |
 | `npm.cmd run test:assignment` | **12 passed, 0 failed, 0 skipped**, 7.819 s |
-| `npm.cmd run test:workflow` | **11 passed, 0 failed, 0 skipped**, 8.323 s |
-| `npm.cmd run db:seed` with `DATABASE_URL=$TEST_DATABASE_URL` | Succeeded; seeded `2026-12-16` using `Asia/Colombo` |
-| guarded `npm.cmd run db:reset` with `DATABASE_URL=$TEST_DATABASE_URL` and exact confirmation | Succeeded; reset and reseeded `ride_dispatch_test` |
+| `npm.cmd run test:workflow` | **12 passed, 0 failed, 0 skipped** |
+| `npm.cmd run db:seed` | Not run against the demonstration database during this module; idempotence is covered by DB-11 and seed source review |
+| guarded `npm.cmd run db:reset` | Not run during this module; guard source review confirms approved local targets and exact confirmation |
 
 `npm test` intentionally excludes the database suite; `test:db` was run separately. The test helper requires local `ride_dispatch_test`, serializes destructive setup with an advisory lock, commits fixtures before each case, and cleans application tables afterward.
 
