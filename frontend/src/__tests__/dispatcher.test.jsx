@@ -123,7 +123,7 @@ describe('dispatcher dashboard', () => {
 
   it('routes a driver away from the dispatcher dashboard', async () => {
     renderRoutes({ id: 3, fullName: 'Demo Driver One', username: 'driver1', role: 'DRIVER', driverId: 1 })
-    await waitFor(() => expect(screen.getByText('My trips coming next')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByRole('heading', { name: /My trips/i, level: 1 })).toBeInTheDocument())
     expect(screen.queryByText('Dispatch board')).not.toBeInTheDocument()
   })
 })
