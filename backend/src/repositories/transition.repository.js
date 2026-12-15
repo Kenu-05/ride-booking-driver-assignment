@@ -2,13 +2,10 @@ async function updateTripTransition(client, {
     tripId,
     status,
     version,
-    releaseAssignment,
 }) {
     const result = await client.query(
         `UPDATE trips
-         SET driver_id = CASE WHEN $4::boolean THEN NULL ELSE driver_id END,
-             vehicle_id = CASE WHEN $4::boolean THEN NULL ELSE vehicle_id END,
-             status = $1,
+         SET status = $1,
              started_at = CASE WHEN $1 = 'IN_PROGRESS' THEN now() ELSE started_at END,
              completed_at = CASE WHEN $1 = 'COMPLETED' THEN now() ELSE completed_at END,
              cancelled_at = CASE WHEN $1 = 'CANCELLED' THEN now() ELSE cancelled_at END,
@@ -17,7 +14,7 @@ async function updateTripTransition(client, {
          WHERE id = $2
            AND version = $3
          RETURNING id, status, version`,
-        [status, tripId, version, releaseAssignment],
+        [status, tripId, version],
     );
 
     return result.rows[0] || null;
