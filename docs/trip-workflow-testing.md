@@ -13,7 +13,7 @@ Executed from `backend` on 2026-12-14:
 | `npm.cmd run test:workflow` | **11 passed, 0 failed** |
 | `npm.cmd run test:assignment` | **12 passed, 0 failed** |
 | `npm.cmd run test:db` | **13 passed, 0 failed** |
-| `npm.cmd test` | **64 passed, 0 failed** |
+| `npm.cmd test` | **65 passed, 0 failed** |
 
 ## Scenario matrix
 
